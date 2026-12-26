@@ -1,0 +1,14 @@
+import dotenv from 'dotenv';
+import Database from 'better-sqlite3';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+dotenv.config();
+const dir=path.dirname(fileURLToPath(import.meta.url));
+const source=process.env.DB_FILE||path.join(dir,'../data/ananya.sqlite');
+if(!fs.existsSync(source)) throw new Error(`Database not found: ${source}`);
+const outDir=path.join(dir,'../backups'); fs.mkdirSync(outDir,{recursive:true});
+const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+const dest=path.join(outDir,`ananya-${stamp}.sqlite`);
+const db=new Database(source,{readonly:true}); await db.backup(dest); db.close();
+console.log(`Database backup created: ${dest}`);
